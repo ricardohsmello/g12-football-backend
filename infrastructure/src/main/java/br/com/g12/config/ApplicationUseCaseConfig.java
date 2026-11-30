@@ -3,11 +3,15 @@ package br.com.g12.config;
 import br.com.g12.port.BetPort;
 import br.com.g12.port.LiveMatchScorePort;
 import br.com.g12.port.MatchPort;
+import br.com.g12.port.PredictionWindowPort;
 import br.com.g12.port.RagPort;
 import br.com.g12.port.ScoreboardPort;
+import br.com.g12.port.StandingsPredictionPort;
 import br.com.g12.service.PredictionScoringService;
 import br.com.g12.service.RagIngestDataService;
 import br.com.g12.service.RoundScoreboardService;
+import br.com.g12.service.StandingsScoreboardService;
+import br.com.g12.service.StandingsScoringService;
 import br.com.g12.usecase.bet.CountBettorsByRoundUseCase;
 import br.com.g12.usecase.bet.CreateBetUseCase;
 import br.com.g12.usecase.bet.ScoreBetsUseCase;
@@ -21,9 +25,15 @@ import br.com.g12.usecase.live.GetLiveScoreboardUseCase;
 import br.com.g12.usecase.live.UpdateLiveScoreUseCase;
 import br.com.g12.usecase.round.FindCurrentRoundUseCase;
 import br.com.g12.usecase.score.ScoreBoardUseCase;
+import br.com.g12.usecase.standings.FindStandingsPredictionUseCase;
+import br.com.g12.usecase.standings.GetPredictionWindowUseCase;
+import br.com.g12.usecase.standings.SettleStandingsPredictionUseCase;
+import br.com.g12.usecase.standings.SubmitStandingsPredictionUseCase;
+import br.com.g12.usecase.standings.UpdatePredictionWindowUseCase;
 import br.com.g12.validators.BetValidator;
 import br.com.g12.validators.MatchValidator;
 import br.com.g12.validators.ScoreValidator;
+import br.com.g12.validators.StandingsPredictionValidator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -113,5 +123,39 @@ public class ApplicationUseCaseConfig {
         return new RagAnswerQuestionUseCase(ragPort);
     }
 
+    @Bean
+    public StandingsPredictionValidator standingsPredictionValidator() {
+        return new StandingsPredictionValidator();
+    }
+
+    @Bean
+    public SubmitStandingsPredictionUseCase submitStandingsPredictionUseCase(StandingsPredictionPort standingsPredictionPort,
+                                                                             PredictionWindowPort predictionWindowPort,
+                                                                             StandingsPredictionValidator standingsPredictionValidator) {
+        return new SubmitStandingsPredictionUseCase(standingsPredictionPort, predictionWindowPort, standingsPredictionValidator);
+    }
+
+    @Bean
+    public FindStandingsPredictionUseCase findStandingsPredictionUseCase(StandingsPredictionPort standingsPredictionPort) {
+        return new FindStandingsPredictionUseCase(standingsPredictionPort);
+    }
+
+    @Bean
+    public SettleStandingsPredictionUseCase settleStandingsPredictionUseCase(StandingsPredictionPort standingsPredictionPort,
+                                                                             StandingsScoringService standingsScoringService,
+                                                                             StandingsScoreboardService standingsScoreboardService,
+                                                                             StandingsPredictionValidator standingsPredictionValidator) {
+        return new SettleStandingsPredictionUseCase(standingsPredictionPort, standingsScoringService, standingsScoreboardService, standingsPredictionValidator);
+    }
+
+    @Bean
+    public GetPredictionWindowUseCase getPredictionWindowUseCase(PredictionWindowPort predictionWindowPort) {
+        return new GetPredictionWindowUseCase(predictionWindowPort);
+    }
+
+    @Bean
+    public UpdatePredictionWindowUseCase updatePredictionWindowUseCase(PredictionWindowPort predictionWindowPort) {
+        return new UpdatePredictionWindowUseCase(predictionWindowPort);
+    }
 
 }

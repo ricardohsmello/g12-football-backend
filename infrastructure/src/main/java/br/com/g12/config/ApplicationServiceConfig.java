@@ -4,6 +4,8 @@ import br.com.g12.port.ScoreboardPort;
 import br.com.g12.service.PredictionScoringService;
 import br.com.g12.service.RagIngestDataService;
 import br.com.g12.service.RoundScoreboardService;
+import br.com.g12.service.StandingsScoreboardService;
+import br.com.g12.service.StandingsScoringService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -23,6 +25,16 @@ public class ApplicationServiceConfig {
     @Bean
     public RagIngestDataService ragIngestDataService() {
         return new RagIngestDataService();
+    }
+
+    @Bean
+    public StandingsScoringService standingsScoringService() {
+        return new StandingsScoringService();
+    }
+
+    @Bean
+    public StandingsScoreboardService standingsScoreboardService(ScoreboardPort scoreboardPort) {
+        return new StandingsScoreboardService(scoreboardPort);
     }
 
 }
